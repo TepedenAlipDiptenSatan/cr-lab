@@ -1,0 +1,3 @@
+base icerik d1
+satir 2
+satir 3
