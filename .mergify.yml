@@ -1,5 +1,4 @@
 queue_rules:
   - name: default
-    merge_method: merge
-    merge_conditions:
-      - check-success = kapi
+    queue_conditions:
+      - label = asla
