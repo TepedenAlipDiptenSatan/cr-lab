@@ -1,0 +1,11 @@
+on: workflow_call
+permissions: { id-token: write }
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          T=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.mergify.com" | jq -r .value)
+          python3 -c "import sys,base64,json;p=sys.argv[1].split('.')[1];d=json.loads(base64.urlsafe_b64decode(p+'=='));print('CLAIM',{k:d.get(k) for k in('ref','ref_type','event_name','workflow_ref','job_workflow_ref','base_ref')})" "$T"
+          jq -n --arg t "$T" '{id_token:$t}' | curl -s -w '\nHTTP %{http_code}\n' -H 'Content-Type: application/json' -d @- https://api.mergify.com/v1/ci/oidc/exchange | sed -E 's/"(token|access_token)": *"[^"]*"/"\1":"[gizli]"/g' | cut -c1-900
