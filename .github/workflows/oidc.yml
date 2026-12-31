@@ -1,4 +1,0 @@
-on: push
-permissions: { id-token: write }
-jobs:
-  c: { uses: ./.github/workflows/re.yml }
